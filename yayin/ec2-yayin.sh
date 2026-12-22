@@ -20,15 +20,19 @@ nginx -t
 
 schema_state() {
   docker exec "$database" sh -ec '
-    MYSQL_PWD="$MYSQL_PASSWORD" exec mysql --batch --skip-column-names -u "$MYSQL_USER" "$MYSQL_DATABASE" +      -e "SELECT installed_rank,script,checksum,success FROM flyway_schema_history ORDER BY installed_rank"
+    query="SELECT installed_rank,script,checksum,success FROM flyway_schema_history ORDER BY installed_rank"
+    MYSQL_PWD="$MYSQL_PASSWORD" exec mysql --batch --skip-column-names -u "$MYSQL_USER" "$MYSQL_DATABASE" -e "$query"
   '
 }
 
-schema_before=$(schema_state)
+if ! schema_before=$(schema_state); then
+  echo 'Mevcut Flyway şeması okunamadı. Dağıtım başlatılmadı.' >&2
+  exit 1
+fi
 install -d -m 700 "$project_dir/ec2-yedekler"
 backup=$(mktemp "$project_dir/ec2-yedekler/$(date -u +%Y%m%dT%H%M%SZ)-$commit-XXXXXX.sql.gz")
 if ! docker exec "$database" sh -ec '
-  MYSQL_PWD="$MYSQL_PASSWORD" exec mysqldump --single-transaction --hex-blob --no-tablespaces +    -u "$MYSQL_USER" "$MYSQL_DATABASE"
+  MYSQL_PWD="$MYSQL_PASSWORD" exec mysqldump --single-transaction --hex-blob --no-tablespaces -u "$MYSQL_USER" "$MYSQL_DATABASE"
 ' | gzip > "$backup" || ! gzip -t "$backup"; then
   rm -f -- "$backup"
   echo 'MySQL yedeği alınamadı. Dağıtım başlatılmadı.' >&2
@@ -55,9 +59,10 @@ wait_for_app() {
   return 1
 }
 
+https_check=(curl --fail --silent --show-error --retry 2 --max-time 12)
+https_check+=(--connect-to "$public_host:443:127.0.0.1:443" "https://$public_host/" --output /dev/null)
 replace_jar "$release_dir/kahve-fali.jar"
-if systemctl restart "$service" && wait_for_app &&
-    curl --fail --silent --show-error --retry 2 --max-time 12 +      --connect-to "$public_host:443:127.0.0.1:443" "https://$public_host/" --output /dev/null; then
+if systemctl restart "$service" && wait_for_app && "${https_check[@]}"; then
   ln -sfnT "$release_dir" "$project_dir/ec2-aktif"
   printf 'Yayındaki commit: %s\nHTTPS doğrulandı: https://%s/\n' "$commit" "$public_host"
   exit 0

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parcalar :: baslik('Sayfa bulunamadı')}"></head>
+<body>
+<header th:replace="~{parcalar :: menu}"></header>
+<main class="cerceve sayfa hata-sayfasi" id="ana-icerik" tabindex="-1">
+    <section class="hata-karti hata-404">
+        <div class="hata-icerik">
+            <span class="durum">404</span>
+            <h1>Sayfa bulunamadı</h1>
+            <p class="alt-baslik">Bağlantı geçersiz olabilir veya kayıt hesabına ait olmayabilir.</p>
+            <a class="dugme" th:href="@{/}">Ana sayfaya dön</a>
+        </div>
+        <figure class="editor-gorsel"><img th:src="@{/gorsel/stitch-hata-404.webp}" alt="" width="512" height="279"></figure>
+    </section>
+</main>
+<footer th:replace="~{parcalar :: alt}"></footer>
+</body>
+</html>

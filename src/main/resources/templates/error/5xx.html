@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parcalar :: baslik('Bir sorun oluştu')}"></head>
+<body>
+<header th:replace="~{parcalar :: menu}"></header>
+<main class="cerceve sayfa hata-sayfasi" id="ana-icerik" tabindex="-1">
+    <section class="hata-karti hata-ters">
+        <div class="hata-icerik">
+            <span class="durum">Sunucu hatası</span>
+            <h1>Bir sorun oluştu</h1>
+            <p class="alt-baslik">İşlem tamamlanamadı. Biraz sonra yeniden deneyebilirsin.</p>
+            <a class="dugme" th:href="@{/}">Ana sayfaya dön</a>
+        </div>
+        <figure class="editor-gorsel"><img th:src="@{/gorsel/stitch-hata-5xx.webp}" alt="" width="512" height="279"></figure>
+    </section>
+</main>
+<footer th:replace="~{parcalar :: alt}"></footer>
+</body>
+</html>

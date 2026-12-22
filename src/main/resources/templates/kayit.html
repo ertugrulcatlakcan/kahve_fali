@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parcalar :: baslik('Kayıt ol')}"></head>
+<body>
+<header th:replace="~{parcalar :: menu}"></header>
+<main class="cerceve sayfa uyelik-sayfasi" id="ana-icerik" tabindex="-1">
+    <section class="uyelik-karti">
+        <h1>Kayıt ol</h1>
+        <p class="alt-baslik">Fincan fotoğrafların ve notların için bir hesap aç. İlk girişte istersen fal profilini tamamla.</p>
+        <form class="uyelik-formu" th:action="@{/kayit}" th:object="${kayitFormu}" method="post">
+            <p class="bildirim hata" role="alert" th:if="${#fields.hasGlobalErrors()}"
+               th:each="mesaj : ${#fields.globalErrors()}" th:text="${mesaj}"></p>
+            <div class="alan">
+                <label for="ad">Ad</label>
+                <input th:field="*{ad}" type="text" autocomplete="name" maxlength="80" required
+                       th:attr="aria-invalid=${#fields.hasErrors('ad') ? 'true' : null},aria-describedby=${#fields.hasErrors('ad') ? 'ad-hata' : null}">
+                <small class="alan-hatasi" id="ad-hata" th:if="${#fields.hasErrors('ad')}" th:errors="*{ad}"></small>
+            </div>
+            <div class="alan">
+                <label for="eposta">E-posta</label>
+                <input th:field="*{eposta}" type="email" autocomplete="email" maxlength="254" required
+                       th:attr="aria-invalid=${#fields.hasErrors('eposta') ? 'true' : null},aria-describedby=${#fields.hasErrors('eposta') ? 'eposta-hata' : null}">
+                <small class="alan-hatasi" id="eposta-hata" th:if="${#fields.hasErrors('eposta')}" th:errors="*{eposta}"></small>
+            </div>
+            <div class="alan">
+                <label for="parola">Parola</label>
+                <div class="parola-alani">
+                    <input id="parola" name="parola" type="password" autocomplete="new-password"
+                           minlength="8" maxlength="72" required
+                           th:attr="aria-invalid=${#fields.hasErrors('parola') ? 'true' : null},aria-describedby=${#fields.hasErrors('parola') ? 'parola-ipucu parola-hata' : 'parola-ipucu'}">
+                    <button class="parola-goster" type="button" aria-controls="parola" aria-label="Parolayı göster" aria-pressed="false" hidden>Göster</button>
+                </div>
+                <small id="parola-ipucu">En az 8 karakter.</small>
+                <small class="alan-hatasi" id="parola-hata" th:if="${#fields.hasErrors('parola')}" th:errors="*{parola}"></small>
+            </div>
+            <div class="alan">
+                <label for="parolaTekrari">Parola tekrar</label>
+                <div class="parola-alani">
+                    <input id="parolaTekrari" name="parolaTekrari" type="password"
+                           autocomplete="new-password" minlength="8" maxlength="72" required
+                           th:attr="aria-invalid=${#fields.hasErrors('parolaTekrari') ? 'true' : null},aria-describedby=${#fields.hasErrors('parolaTekrari') ? 'parola-tekrari-hata' : null}">
+                    <button class="parola-goster" type="button" aria-controls="parolaTekrari" aria-label="Parola tekrarını göster" aria-pressed="false" hidden>Göster</button>
+                </div>
+                <small class="alan-hatasi" id="parola-tekrari-hata" th:if="${#fields.hasErrors('parolaTekrari')}"
+                       th:errors="*{parolaTekrari}"></small>
+            </div>
+            <button class="dugme" type="submit">Hesap oluştur</button>
+        </form>
+        <p class="uyelik-alt">Hesabın var mı? <a th:href="@{/giris}">Giriş yap</a></p>
+    </section>
+</main>
+<footer th:replace="~{parcalar :: alt}"></footer>
+<script th:src="@{/js/parola.js}" defer></script>
+</body>
+</html>

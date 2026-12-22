@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parcalar :: baslik('Fotoğraf dosyası çok büyük')}"></head>
+<body>
+<header th:replace="~{parcalar :: menu}"></header>
+<main class="cerceve sayfa hata-sayfasi" id="ana-icerik" tabindex="-1">
+    <section class="hata-karti hata-ters">
+        <div class="hata-icerik">
+            <span class="durum">413</span>
+            <h1>Fotoğraf dosyası çok büyük</h1>
+            <p class="alt-baslik">Her dosya en fazla 5 MB olabilir. Bir fal kaydına en fazla beş fotoğraf ekleyebilirsin.</p>
+            <a class="dugme" th:href="@{/fal/yeni}">Fal formuna dön</a>
+        </div>
+        <figure class="editor-gorsel"><img th:src="@{/gorsel/stitch-hata-413.webp}" alt="" width="512" height="279"></figure>
+    </section>
+</main>
+<footer th:replace="~{parcalar :: alt}"></footer>
+</body>
+</html>

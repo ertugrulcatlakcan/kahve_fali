@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parcalar :: baslik('Fal Detayı')}"></head>
+<body>
+<header th:replace="~{parcalar :: menu}"></header>
+<main class="cerceve sayfa" id="ana-icerik" tabindex="-1">
+    <a class="geri-baglanti" th:href="@{/fallarim}">← Fallarım</a>
+    <div th:replace="~{parcalar :: bildirimler}"></div>
+    <section class="sayfa-basligi durumlu detay-basligi">
+        <div>
+            <h1 th:text="${fal.baslik != null ? fal.baslik : 'Fal kaydı #' + fal.id}">Fal kaydı</h1>
+            <p class="detay-meta"><span class="durum">Yorum bekliyor</span><span th:text="${tarih}"></span></p>
+        </div>
+        <form th:action="@{/fal/{id}/favori(id=${fal.id})}" method="post">
+            <input type="hidden" name="favori" th:value="${!fal.favori}">
+            <button class="dugme dugme-ikincil" type="submit"
+                    th:text="${fal.favori ? '★ Favoriden çıkar' : '☆ Favoriye ekle'}">Favoriye ekle</button>
+        </form>
+    </section>
+    <div class="detay-grid">
+        <section class="detay-galeri" aria-labelledby="galeri-baslik">
+            <div class="bolum-satiri">
+                <h2 id="galeri-baslik">Fincan fotoğrafları</h2>
+                <small th:text="${#lists.size(fal.fotograflar) + ' fotoğraf'}"></small>
+            </div>
+            <div class="fotograf-listesi">
+                <figure class="fotograf" th:each="fotoId, durum : ${fal.fotograflar}">
+                    <a th:href="@{/fal/{falId}/fotograf/{fotoId}(falId=${fal.id},fotoId=${fotoId})}">
+                        <img th:src="@{/fal/{falId}/fotograf/{fotoId}(falId=${fal.id},fotoId=${fotoId})}"
+                             th:alt="${durum.count + '. fincan fotoğrafını aç'}" decoding="async">
+                    </a>
+                    <figcaption>
+                        <a th:href="@{/fal/{falId}/fotograf/{fotoId}(falId=${fal.id},fotoId=${fotoId},indir=true)}"
+                           th:attr="aria-label=${durum.count + '. fotoğrafı indir'}">İndir</a>
+                    </figcaption>
+                </figure>
+            </div>
+        </section>
+        <aside class="detay-islemler" aria-label="Kayıt notu ve işlemler">
+            <section class="gunluk-panel panel">
+                <h2>Fincan notu</h2>
+                <p class="gunluk-metni" th:if="${fal.notMetni != null}" th:text="${fal.notMetni}"></p>
+                <p class="alt-baslik" th:unless="${fal.notMetni != null}">Bu kayda henüz not eklemedin.</p>
+                <details class="islem-panel" id="gunlugun">
+                    <summary>Başlığı ve notu düzenle</summary>
+                    <form th:action="@{/fal/{id}/duzenle(id=${fal.id})}" method="post" class="uyelik-formu">
+                        <div class="alan">
+                            <label for="baslik">Başlık</label>
+                            <input id="baslik" name="baslik" type="text" maxlength="80" th:value="${fal.baslik}">
+                        </div>
+                        <div class="alan">
+                            <label for="notMetni">Kendi notun</label>
+                            <textarea id="notMetni" name="notMetni" rows="4" maxlength="500" th:text="${fal.notMetni}"></textarea>
+                        </div>
+                        <button type="submit" class="dugme">Günlüğü güncelle</button>
+                    </form>
+                </details>
+            </section>
+            <details class="panel islem-panel silme-panel">
+                <summary>Fal kaydını sil</summary>
+                <form th:action="@{/fal/{id}/sil(id=${fal.id})}" method="post" class="uyelik-formu">
+                    <p>Bu kayıt ve ona bağlı fotoğraflar kalıcı olarak silinir.</p>
+                    <label class="onay-alani"><input type="checkbox" name="onay" value="true" required> Bu falı silmeyi onaylıyorum.</label>
+                    <button class="dugme dugme-tehlike" type="submit">Kaydı kalıcı olarak sil</button>
+                </form>
+            </details>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{parcalar :: alt}"></footer>
+</body>
+</html>

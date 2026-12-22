@@ -1,0 +1,57 @@
+map $request_method $fal_istek_siniri {
+    default "";
+    POST $binary_remote_addr;
+}
+
+limit_req_zone $fal_istek_siniri zone=giris:10m rate=6r/m;
+limit_req_zone $fal_istek_siniri zone=kayit:10m rate=3r/m;
+limit_req_zone $fal_istek_siniri zone=fotograf:10m rate=10r/m;
+limit_req_zone $fal_istek_siniri zone=parola:10m rate=4r/m;
+
+server {
+    listen 80 default_server;
+    server_name ${FAL_ALAN_ADI};
+    return 301 https://${FAL_ALAN_ADI}$request_uri;
+}
+
+server {
+    listen 443 ssl default_server;
+    server_name ${FAL_ALAN_ADI};
+
+    ssl_certificate /etc/letsencrypt/live/${FAL_ALAN_ADI}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${FAL_ALAN_ADI}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    server_tokens off;
+
+    client_max_body_size 26m;
+    limit_req_status 429;
+    resolver 127.0.0.11 valid=30s ipv6=off;
+    set $fal_hedef uygulama:8080;
+
+    # Sorgu metinleri arşiv notları veya arama terimleri içerebilir.
+    access_log off;
+
+    location = /giris {
+        limit_req zone=giris burst=8 nodelay;
+        include /etc/nginx/fal_proxy.conf;
+    }
+    location = /kayit {
+        limit_req zone=kayit burst=4 nodelay;
+        include /etc/nginx/fal_proxy.conf;
+    }
+    location = /fal/yeni {
+        limit_req zone=fotograf burst=6 nodelay;
+        include /etc/nginx/fal_proxy.conf;
+    }
+    location ~ ^/hesabim/(parola|sil)$ {
+        limit_req zone=parola burst=4 nodelay;
+        include /etc/nginx/fal_proxy.conf;
+    }
+    location = /actuator { return 404; }
+    location ^~ /actuator/ {
+        return 404;
+    }
+    location / {
+        include /etc/nginx/fal_proxy.conf;
+    }
+}

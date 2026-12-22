@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parcalar :: baslik('Ana Sayfa')}"></head>
+<body class="ana-sayfa" th:with="falYolu=${oturumAcik ? '/fal/yeni' : '/kayit'}">
+<header th:replace="~{parcalar :: menu}"></header>
+<main class="cerceve ana-icerik" id="ana-icerik" tabindex="-1">
+    <section class="ana-giris" aria-labelledby="ana-baslik">
+        <div class="ana-giris-yazi">
+            <h1 id="ana-baslik">Bir fincanlık <em>günlük.</em></h1>
+            <p>Telve izlerini fotoğrafla. Kahvenin başında aklından geçenleri fincanınla birlikte sakla.</p>
+            <div class="eylem-dizisi">
+                <a class="dugme ana-eylem" th:href="@{${falYolu}}">Fincanımı kaydet <svg class="simge" aria-hidden="true"><use th:href="@{/gorsel/fal-simgeleri.svg#ok}"></use></svg></a>
+                <a class="ana-rehber-baglantisi" href="#nasil-calisir">Nasıl çalışır?</a>
+            </div>
+        </div>
+        <figure class="ana-kapak">
+            <img th:src="@{/gorsel/fincan-gunlugu.webp}"
+                 th:srcset="|@{/gorsel/fincan-gunlugu-640.webp} 640w, @{/gorsel/fincan-gunlugu.webp} 1200w|"
+                 sizes="(min-width: 81rem) 39rem, (min-width: 48rem) 50vw, calc(100vw - 2rem)"
+                 width="1200" height="1200" alt="Türk kahvesi fincanının içinde kalan telve izleri" fetchpriority="high">
+        </figure>
+    </section>
+
+    <section class="konu-secimi" aria-labelledby="konu-baslik">
+        <h2 id="konu-baslik">Bugün aklında ne var?</h2>
+        <div class="ana-konular">
+            <button type="button" aria-haspopup="dialog" aria-controls="genel-konu" commandfor="genel-konu" command="show-modal">
+                <span class="yuvarlak-simge"><svg class="simge" aria-hidden="true"><use th:href="@{/gorsel/fal-simgeleri.svg#fincan}"></use></svg></span>
+                <span><strong>Genel</strong><span class="konu-aciklamasi">Fincanında ne gördün?</span></span>
+                <svg class="simge konu-oku" aria-hidden="true"><use th:href="@{/gorsel/fal-simgeleri.svg#ileri}"></use></svg>
+            </button>
+            <button type="button" aria-haspopup="dialog" aria-controls="ask-konusu" commandfor="ask-konusu" command="show-modal">
+                <span class="yuvarlak-simge"><svg class="simge" aria-hidden="true"><use th:href="@{/gorsel/fal-simgeleri.svg#kalp}"></use></svg></span>
+                <span><strong>Aşk</strong><span class="konu-aciklamasi">Aklında kalan duygular</span></span>
+                <svg class="simge konu-oku" aria-hidden="true"><use th:href="@{/gorsel/fal-simgeleri.svg#ileri}"></use></svg>
+            </button>
+            <button type="button" aria-haspopup="dialog" aria-controls="kariyer-konusu" commandfor="kariyer-konusu" command="show-modal">
+                <span class="yuvarlak-simge"><svg class="simge" aria-hidden="true"><use th:href="@{/gorsel/fal-simgeleri.svg#canta}"></use></svg></span>
+                <span><strong>Kariyer</strong><span class="konu-aciklamasi">Bir sonraki adım</span></span>
+                <svg class="simge konu-oku" aria-hidden="true"><use th:href="@{/gorsel/fal-simgeleri.svg#ileri}"></use></svg>
+            </button>
+        </div>
+    </section>
+
+    <button class="ana-mesaj-karti" type="button" aria-haspopup="dialog" aria-controls="gunun-mesaji" commandfor="gunun-mesaji" command="show-modal">
+        <span class="yuvarlak-simge"><svg class="simge" aria-hidden="true"><use th:href="@{/gorsel/fal-simgeleri.svg#yildizlar}"></use></svg></span>
+        <span>
+            <span class="ana-mesaj-baslik"><strong>Günün Kahve Mesajı</strong><span class="ana-mesaj-yeni" hidden>Yeni</span></span>
+            <span data-kahve-mesaji>Bugünün fincanından günlüğüne bir cümle kalsın.</span>
+        </span>
+        <span class="ana-mesaj-ac" aria-hidden="true"><span>Mesajı aç</span> <svg class="simge"><use th:href="@{/gorsel/fal-simgeleri.svg#ok}"></use></svg></span>
+    </button>
+
+    <section class="ana-rehber" id="nasil-calisir" aria-labelledby="surec-baslik" tabindex="-1">
+        <h2 id="surec-baslik">Nasıl çalışır?</h2>
+        <ol role="list">
+            <li><span class="rehber-sira" aria-hidden="true">1</span><div><h3>Fincanını çek</h3><p>Yeni fal kaydına bir ila beş fincan fotoğrafı ekle.</p></div></li>
+            <li><span class="rehber-sira" aria-hidden="true">2</span><div><h3>Notunu yaz</h3><p>Fotoğrafları önizle. İstersen başlık ve not ekle.</p></div></li>
+            <li><span class="rehber-sira" aria-hidden="true">3</span><div><h3>Arşivinde sakla</h3><p>Kayıtlarını Fallarım’da aç, favorilerine ekle veya fotoğraflarını indir.</p></div></li>
+        </ol>
+    </section>
+
+    <section class="ana-ipuclari" id="cekim-ipuclari" aria-labelledby="cekim-baslik" tabindex="-1">
+        <span class="yuvarlak-simge"><svg class="simge" aria-hidden="true"><use th:href="@{/gorsel/fal-simgeleri.svg#fotograf}"></use></svg></span>
+        <div>
+            <h2 id="cekim-baslik">Çekim ipuçları</h2>
+            <p>Flaşı kapat, fincanın içini gün ışığında üstten ve yandan çek. JPG veya PNG fotoğraf yükleyebilirsin. Fotoğraf başına sınır 5 MB.</p>
+        </div>
+        <a class="dugme dugme-ikincil" th:href="@{/gizlilik}">Fotoğraflar ve gizlilik</a>
+    </section>
+
+    <dialog class="ana-pencere" id="genel-konu" aria-labelledby="genel-baslik">
+        <div class="ana-pencere-icerik">
+            <div th:replace="~{:: pencere-basligi('genel-baslik', 'Genel')}"></div>
+            <p>Fincanında ilk gözüne çarpan şekil ne? Sana ne hatırlattığını fotoğraflarınla birlikte günlüğüne yaz.</p>
+            <a class="dugme" tabindex="0" th:href="@{${falYolu}}">Fal kaydı oluştur</a>
+        </div>
+    </dialog>
+    <dialog class="ana-pencere" id="ask-konusu" aria-labelledby="ask-baslik">
+        <div class="ana-pencere-icerik">
+            <div th:replace="~{:: pencere-basligi('ask-baslik', 'Aşk')}"></div>
+            <p>Bugün sana iyi gelen bir konuşmayı ya da paylaşmak istediğin bir duyguyu günlüğüne yaz.</p>
+            <a class="dugme" tabindex="0" th:href="@{${falYolu}}">Fal kaydı oluştur</a>
+        </div>
+    </dialog>
+    <dialog class="ana-pencere" id="kariyer-konusu" aria-labelledby="kariyer-baslik">
+        <div class="ana-pencere-icerik">
+            <div th:replace="~{:: pencere-basligi('kariyer-baslik', 'Kariyer')}"></div>
+            <p>İşin veya okulunla ilgili aklında kalan bir düşünceyi yaz. Bu hafta atabileceğin küçük bir adımı da not et.</p>
+            <a class="dugme" tabindex="0" th:href="@{${falYolu}}">Fal kaydı oluştur</a>
+        </div>
+    </dialog>
+    <dialog class="ana-pencere" id="gunun-mesaji" aria-labelledby="mesaj-baslik">
+        <div class="ana-pencere-icerik">
+            <div th:replace="~{:: pencere-basligi('mesaj-baslik', 'Günün Kahve Mesajı')}"></div>
+            <p data-kahve-mesaji>Bugünün fincanından günlüğüne bir cümle kalsın.</p>
+            <p data-kahve-sorusu>Kahve molasında aklında kalan ilk düşünce neydi?</p>
+            <a class="dugme" tabindex="0" th:href="@{${falYolu}}">Fal kaydı oluştur</a>
+        </div>
+    </dialog>
+</main>
+<footer th:replace="~{parcalar :: alt}"></footer>
+<th:block th:remove="all">
+    <div class="pencere-basligi" th:fragment="pencere-basligi(kimlik, baslik)">
+        <h2 th:id="${kimlik}" th:text="${baslik}">Konu</h2>
+        <form method="dialog">
+            <button class="simge-dugmesi" type="submit" aria-label="Kapat" autofocus>
+                <svg class="simge" aria-hidden="true"><use th:href="@{/gorsel/fal-simgeleri.svg#kapat}"></use></svg>
+            </button>
+        </form>
+    </div>
+</th:block>
+<script th:src="@{/js/ana-sayfa.js}" defer></script>
+</body>
+</html>

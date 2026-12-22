@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parcalar :: baslik('Fal Profili')}"></head>
+<body>
+<header th:replace="~{parcalar :: menu}"></header>
+<main class="cerceve sayfa profil-sayfasi" id="ana-icerik" tabindex="-1">
+    <a class="geri-baglanti" th:unless="${ilkKurulum}" th:href="@{/hesabim#fal-profili}">← Hesabım</a>
+    <div class="profil-grid">
+        <div class="profil-sunum">
+            <section class="sayfa-basligi">
+                <h1 th:text="${ilkKurulum ? 'Fal profilini oluştur' : 'Fal profilini düzenle'}">Fal profili</h1>
+                <p class="alt-baslik">Bu formdaki tüm alanlar isteğe bağlıdır. Eklediğin bilgiler hesabına bağlı saklanır.</p>
+            </section>
+            <figure class="editor-gorsel">
+                <img th:src="@{/gorsel/stitch-profil.webp}" alt="" width="512" height="512">
+            </figure>
+        </div>
+        <section class="profil-formu-kutu panel" aria-label="Fal profili bilgileri">
+            <form class="uyelik-formu" id="fal-profil-formu" th:action="@{/hesabim/fal-profili}" th:object="${falProfilFormu}" method="post">
+                <ul class="bildirim hata" role="alert" th:if="${#fields.hasAnyErrors()}">
+                    <li th:each="mesaj : ${#fields.allErrors()}" th:text="${mesaj}"></li>
+                </ul>
+                <div class="profil-alanlari">
+                    <div class="alan">
+                        <label for="soyad">Soyad</label>
+                        <input th:field="*{soyad}" type="text" maxlength="80" autocomplete="family-name">
+                    </div>
+                    <div class="alan">
+                        <label for="cinsiyet">Cinsiyet</label>
+                        <select th:field="*{cinsiyet}">
+                            <option value="">Seç</option>
+                            <option th:each="secenek : ${cinsiyetSecenekleri}" th:value="${secenek}" th:text="${secenek}"></option>
+                        </select>
+                    </div>
+                    <div class="alan">
+                        <label for="dogumTarihi">Doğum tarihi</label>
+                        <input th:field="*{dogumTarihi}" type="date" autocomplete="bday"
+                               min="1000-01-01" th:attr="max=${bugun}">
+                    </div>
+                    <div class="alan">
+                        <label for="dogumSaati">Doğum saati</label>
+                        <input th:field="*{dogumSaati}" type="time" step="60" aria-describedby="saat-ipucu">
+                        <small id="saat-ipucu">Bilmiyorsan boş bırakabilirsin.</small>
+                    </div>
+                    <div class="alan">
+                        <label for="iliskiDurumu">İlişki durumu</label>
+                        <select th:field="*{iliskiDurumu}">
+                            <option value="">Seç</option>
+                            <option th:each="secenek : ${iliskiDurumlari}" th:value="${secenek}" th:text="${secenek}"></option>
+                        </select>
+                    </div>
+                    <div class="alan">
+                        <label for="calismaEgitimDurumu">Çalışma / eğitim durumu</label>
+                        <select th:field="*{calismaEgitimDurumu}">
+                            <option value="">Seç</option>
+                            <option th:each="secenek : ${calismaEgitimDurumlari}" th:value="${secenek}" th:text="${secenek}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="alan">
+                    <label for="falKonusu">İlgilendiğin fal konusu</label>
+                    <select th:field="*{falKonusu}">
+                        <option value="">Konu seç</option>
+                        <option th:each="konu : ${falKonulari}" th:value="${konu}" th:text="${konu}"></option>
+                    </select>
+                </div>
+                <div class="alan">
+                    <label for="falProfiliNotu">Kişisel not</label>
+                    <textarea th:field="*{falProfiliNotu}" maxlength="500" rows="5"
+                              placeholder="Örneğin, yeni bir şehirde yaşamaya başlıyorum."></textarea>
+                </div>
+            </form>
+            <div class="form-sonu">
+                <button type="submit" class="dugme" form="fal-profil-formu">Fal profilini kaydet</button>
+                <form th:if="${ilkKurulum}" th:action="@{/hesabim/fal-profili/atla}" method="post">
+                    <button type="submit" class="dugme dugme-ikincil">Şimdilik atla</button>
+                </form>
+                <a class="metin-baglanti" th:unless="${ilkKurulum}" th:href="@{/hesabim#fal-profili}">Vazgeç</a>
+            </div>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{parcalar :: alt}"></footer>
+</body>
+</html>

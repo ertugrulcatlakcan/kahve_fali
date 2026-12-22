@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="baslik(baslik)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f5eb">
+    <meta name="description" content="Fincan fotoğraflarını kaydet, not ekle ve kendi kahve günlüğünü oluştur.">
+    <title th:text="${baslik + ' | Kahve Falı'}">Kahve Falı</title>
+    <link rel="icon" th:href="@{/gorsel/favicon.png}" type="image/png">
+    <link rel="stylesheet" th:href="@{/css/yazi/stitch-fontlari.css}">
+    <link rel="stylesheet" th:href="@{/css/tasarim.css}">
+    <link rel="stylesheet" th:if="${menuBolumu == 'ana-sayfa'}" th:href="@{/css/ana-sayfa.css}">
+</head>
+<body>
+<header class="ust-menu" th:fragment="menu">
+    <a class="atlama-baglantisi" href="#ana-icerik">Ana içeriğe geç</a>
+    <div class="cerceve menu-icerik">
+        <a class="marka" th:href="@{/}"><svg class="simge" aria-hidden="true"><use th:href="@{/gorsel/fal-simgeleri.svg#fincan}"></use></svg>Kahve Falı</a>
+        <div class="genis-menu"><nav th:replace="~{parcalar :: gezinme(false)}"></nav></div>
+        <div class="menu-eylemleri">
+            <a class="dugme dugme-kucuk" th:if="${oturumAcik}" th:href="@{/fal/yeni}"
+               th:attr="aria-current=${menuBolumu == 'yeni-fal' ? 'page' : null}">Yeni Fal</a>
+            <a class="metin-dugmesi" th:unless="${oturumAcik}" th:href="@{/giris}"
+               th:attr="aria-current=${menuBolumu == 'giris' ? 'page' : null}">Giriş yap</a>
+            <div class="genis-menu" th:replace="~{parcalar :: oturum-eylemi('genis-menu')}"></div>
+            <button type="button" class="menu-tetikle simge-dugmesi" popovertarget="dar-menu" aria-label="Ana menü">
+                <svg class="simge" aria-hidden="true"><use th:href="@{/gorsel/fal-simgeleri.svg#menu}"></use></svg>
+            </button>
+            <div popover id="dar-menu" class="dar-menu">
+                <nav th:replace="~{parcalar :: gezinme(true)}"></nav>
+                <div th:replace="~{parcalar :: oturum-eylemi('dar-menu-eylemi')}"></div>
+            </div>
+        </div>
+    </div>
+</header>
+<nav class="menu-baglantilari" aria-label="Ana menü" th:fragment="gezinme(dar)">
+    <a th:href="@{/}" th:attr="aria-current=${menuBolumu == 'ana-sayfa' ? 'page' : null},tabindex=${dar ? 0 : null}">Ana Sayfa</a>
+    <th:block th:if="${oturumAcik}">
+        <a th:href="@{/fallarim}" th:attr="aria-current=${menuBolumu == 'arsiv' ? 'location' : null},tabindex=${dar ? 0 : null}">Fallarım</a>
+        <a th:href="@{/hesabim}" th:attr="aria-current=${menuBolumu == 'hesap' ? 'location' : null},tabindex=${dar ? 0 : null}">Hesabım</a>
+    </th:block>
+    <a th:unless="${oturumAcik}" th:href="@{/#nasil-calisir}" th:attr="tabindex=${dar ? 0 : null}">Nasıl çalışır?</a>
+</nav>
+<div th:fragment="oturum-eylemi(sinif)" th:class="${sinif}">
+    <form th:if="${oturumAcik}" th:action="@{/cikis}" method="post">
+        <button class="metin-dugmesi" type="submit" tabindex="0">Çıkış yap</button>
+    </form>
+    <a class="dugme dugme-kucuk" tabindex="0" th:unless="${oturumAcik}" th:href="@{/kayit}"
+       th:attr="aria-current=${menuBolumu == 'kayit' ? 'page' : null}">Kayıt ol</a>
+</div>
+<footer class="alt-menu" th:fragment="alt">
+    <div class="cerceve alt-menu-icerik">
+        <div>
+            <a class="marka" th:href="@{/}"><svg class="simge" aria-hidden="true"><use th:href="@{/gorsel/fal-simgeleri.svg#fincan}"></use></svg>Kahve Falı</a>
+            <p>Fincan fotoğrafların ve notların bir arada.</p>
+        </div>
+        <nav aria-label="Yardımcı bağlantılar">
+            <a th:href="@{/#cekim-ipuclari}">Çekim ipuçları</a>
+            <a th:href="@{/gizlilik}">Fotoğraflar ve gizlilik</a>
+        </nav>
+    </div>
+</footer>
+<div class="bildirimler" th:fragment="bildirimler">
+    <p class="bildirim" role="status" th:if="${bildirim}" th:text="${bildirim}"></p>
+    <p class="bildirim hata" role="alert" th:if="${hata}" th:text="${hata}"></p>
+</div>
+</body>
+</html>

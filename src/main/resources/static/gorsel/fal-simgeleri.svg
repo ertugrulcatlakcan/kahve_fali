@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="menu" viewBox="0 0 48 48">
+    <path d="M8 12h32M8 24h32M8 36h26" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="zil" viewBox="0 0 48 48">
+    <path d="M12 21a12 12 0 0 1 24 0c0 7 2 10 5 13 1 1 0 3-2 3H9c-2 0-3-2-2-3 3-3 5-6 5-13Zm8 16a4 4 0 0 0 8 0M22 9a2 2 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="marka" viewBox="0 0 52 52">
+    <path d="M21 27c-8-4-4-10 0-13 4-4 5-8 2-12 8 5 6 11 0 16-4 3-5 6-2 9Zm6 0c-3-4-1-8 3-12 4-4 5-8 2-12 9 6 4 11 0 15-3 2-5 5-5 9Z" fill="#fa850f"/>
+    <path d="M46 10c0 4 1 5 5 6-4 0-5 2-5 6-1-4-2-6-6-6 4-1 5-2 6-6Z" fill="#fa850f"/>
+    <path d="M7 33c0 8 6 15 16 15 9 0 15-6 17-14 2-4 7-4 8 0 1 5-5 9-10 9" fill="none" stroke="currentColor" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="22.9" cy="32.5" rx="16.5" ry="4.3" fill="currentColor"/>
+    <path d="M9 34c3-2 9-2 12 0 5 2 12 2 16 1-3 7-7 10-14 10-7 0-12-5-14-11Z" fill="#fff7ed"/>
+  </symbol>
+  <symbol id="fincan" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 25h29c0 10-6 16-14 16S6 35 6 25Zm29 1h4c6 0 5 8-5 10M5 42c9 6 22 6 32 0"/>
+      <path d="M16 20c-6-6 6-10 1-16m8 16c-4-6 8-10 2-18" stroke="var(--simge-vurgu, currentColor)"/>
+    </g>
+  </symbol>
+  <symbol id="kalp" viewBox="0 0 48 48">
+    <path d="M24 43S6 33 6 22a9 9 0 0 1 18-2 9 9 0 0 1 18 2c0 11-18 21-18 21Z" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linejoin="round"/>
+    <path d="M24 9V3m12 8 4-5M12 11 8 6M5 14l-4-2m42 2 4-2" fill="none" stroke="#e97513" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="canta" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="14" width="40" height="29" rx="4"/>
+      <path d="M16 14V9a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v5"/>
+    </g>
+    <path d="M6 24c11 7 25 7 36 0" fill="none" stroke="#ed7522" stroke-width="2.45"/>
+    <rect x="20.5" y="25" width="7" height="8" rx="2" fill="#ed7522"/>
+  </symbol>
+  <symbol id="yildizlar" viewBox="0 0 48 48">
+    <path d="M16 14c1.6 9.8 4.6 13 14 15-9.4 2-12.4 5-14 15C14 34 11 31 2 29c9-2 12-5.2 14-15ZM34 2c1.3 6.6 3.4 8.8 10 10-6.6 1.4-8.7 3.7-10 10-1.4-6.3-3.5-8.6-10-10 6.5-1.2 8.6-3.4 10-10Zm3 31c.8 4.1 2 5.4 6 6.3-4 1-5.2 2.4-6 6.7-1-4.3-2.2-5.7-6-6.7 3.8-.9 5-2.2 6-6.3Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ev" viewBox="0 0 48 48">
+    <path d="m5 22 16-15a4 4 0 0 1 6 0l16 15a2 2 0 0 1-1 4h-4v14a3 3 0 0 1-3 3h-7V32a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v11h-7a3 3 0 0 1-3-3V26H6a2 2 0 0 1-1-4Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ay" viewBox="0 0 48 48">
+    <path d="M23 7a18 18 0 1 0 14 26A17 17 0 0 1 23 7Z" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linejoin="round"/>
+    <path d="M34 5c.7 4.7 2.4 6.4 7 7-4.6.7-6.3 2.3-7 7-.7-4.7-2.4-6.3-7-7 4.6-.6 6.3-2.3 7-7Zm9 13c.6 3 1.4 3.9 4 4.5-2.6.6-3.4 1.5-4 4.5-.6-3-1.4-3.9-4-4.5 2.6-.6 3.4-1.5 4-4.5Z" fill="#e97513"/>
+  </symbol>
+  <symbol id="profil" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="24" cy="15" r="8"/>
+      <path d="M9 39c0-8 6-12 15-12s15 4 15 12v2H9Z"/>
+    </g>
+  </symbol>
+  <symbol id="ileri" viewBox="0 0 48 48">
+    <path d="m17 9 15 15-15 15" fill="none" stroke="currentColor" stroke-width="3.35" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ok" viewBox="0 0 48 48">
+    <path d="M9 24h29M25 11l13 13-13 13" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="kapat" viewBox="0 0 48 48">
+    <path d="m13 13 22 22m0-22L13 35" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="fotograf" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 17a4 4 0 0 1 4-4h6l4-6h10l4 6h6a4 4 0 0 1 4 4v19a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4Z"/>
+      <circle cx="24" cy="25" r="8"/>
+    </g>
+  </symbol>
+</svg>

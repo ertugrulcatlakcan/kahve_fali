@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parcalar :: baslik('İstek tamamlanamadı')}"></head>
+<body>
+<header th:replace="~{parcalar :: menu}"></header>
+<main class="cerceve sayfa hata-sayfasi" id="ana-icerik" tabindex="-1">
+    <section class="hata-karti hata-ortali">
+        <div class="hata-icerik">
+            <span class="durum">403</span>
+            <h1>İstek tamamlanamadı</h1>
+            <p class="alt-baslik">Sayfayı yeniden açıp formu tekrar gönder. Gerekirse yeniden giriş yap.</p>
+            <a class="dugme" th:href="@{/}">Ana sayfaya dön</a>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{parcalar :: alt}"></footer>
+</body>
+</html>

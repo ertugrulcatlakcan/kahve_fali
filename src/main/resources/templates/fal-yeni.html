@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parcalar :: baslik('Yeni Fal')}"></head>
+<body>
+<header th:replace="~{parcalar :: menu}"></header>
+<main class="cerceve sayfa" id="ana-icerik" tabindex="-1">
+    <a class="geri-baglanti" th:href="@{/fallarim}">← Fallarım</a>
+    <section class="sayfa-basligi">
+        <h1>Yeni Fal</h1>
+        <p class="alt-baslik">Fincan fotoğraflarını ekle ve istersen bu kahveden aklında kalanları not et.</p>
+    </section>
+    <form class="fal-formu" th:action="@{/fal/yeni}" method="post" enctype="multipart/form-data">
+        <section class="fotograf-yukleyici" aria-labelledby="fotograf-baslik" th:attr="data-azami=${fotografSiniri}">
+            <div class="bolum-satiri">
+                <h2 id="fotograf-baslik">Fincan fotoğrafları</h2>
+                <output class="yukleme-sayaci" id="yukleme-sayaci" for="fotograflar" hidden aria-live="polite"></output>
+            </div>
+            <div class="yukleme-alani" th:classappend="${hata != null ? 'yukleme-hatali' : ''}">
+                <label for="fotograflar" class="yukleme-etiketi">
+                    <span class="yuvarlak-simge" aria-hidden="true">
+                        <svg class="simge"><use th:href="@{/gorsel/fal-simgeleri.svg#fotograf}"></use></svg>
+                    </span>
+                    <strong>Fotoğraf ekleyiniz</strong>
+                    <span class="yardim" id="dosya-ipuclari" th:text="${'JPG veya PNG · En fazla ' + fotografSiniri + ' fotoğraf · Dosya başına 5 MB'}"></span>
+                    <span class="dugme dugme-ikincil dugme-kucuk" aria-hidden="true">Dosya seç</span>
+                </label>
+                <input id="fotograflar" name="fotograflar" type="file" accept="image/jpeg,image/png" multiple required
+                       aria-label="Fotoğraf ekleyiniz" aria-describedby="dosya-ipuclari yukleme-hatasi">
+            </div>
+            <p th:if="${hata}" class="bildirim hata" role="alert">
+                <strong th:text="${hata}"></strong> Tekrar göndermeden önce fotoğrafları yeniden seç.
+            </p>
+            <p class="bildirim hata" id="yukleme-hatasi" role="alert" hidden></p>
+            <ul class="onizleme-izgarasi" aria-label="Seçilen fotoğraflar" hidden></ul>
+            <template id="fotograf-onizleme">
+                <li class="dosya-onizleme">
+                    <img alt="">
+                    <button type="button" class="fotografi-kaldir simge-dugmesi" aria-label="Fotoğrafı kaldır">
+                        <svg class="simge" aria-hidden="true"><use th:href="@{/gorsel/fal-simgeleri.svg#kapat}"></use></svg>
+                    </button>
+                </li>
+            </template>
+        </section>
+        <section class="gunluk-alanlari panel" aria-labelledby="kayit-notlari">
+            <div class="bolum-satiri">
+                <h2 id="kayit-notlari">Kayıt notları</h2>
+                <small>İsteğe bağlı</small>
+            </div>
+            <div class="alan">
+                <div class="alan-etiketi"><label for="baslik">Başlık</label><output for="baslik" class="yardim" hidden></output></div>
+                <input id="baslik" name="baslik" type="text" maxlength="80" th:value="${baslik}" placeholder="Örneğin, pazar kahvesi">
+            </div>
+            <div class="alan">
+                <div class="alan-etiketi"><label for="notMetni">Kendi notun</label><output for="notMetni" class="yardim" hidden></output></div>
+                <textarea id="notMetni" name="notMetni" rows="5" maxlength="500"
+                          placeholder="Bu fincanı hatırlatacak kısa bir not" th:text="${notMetni}"></textarea>
+            </div>
+            <div class="form-sonu">
+                <button class="dugme" type="submit">Fal kaydını oluştur</button>
+                <a class="metin-baglanti" th:href="@{/fallarim}">Vazgeç</a>
+                <p class="yardim" id="kayit-durumu" role="status" hidden>Fotoğraflar yükleniyor, fal kaydı oluşturuluyor.</p>
+            </div>
+        </section>
+        <section class="cekime-yardim panel" aria-labelledby="yukleme-cekimi">
+            <span class="yuvarlak-simge" aria-hidden="true">
+                <svg class="simge"><use th:href="@{/gorsel/fal-simgeleri.svg#fotograf}"></use></svg>
+            </span>
+            <div>
+                <h2 id="yukleme-cekimi">Çekim ipuçları</h2>
+                <p>Fincanın içini gün ışığında üstten ve yandan çek. Flaş kullanmadan telve izlerini daha net gösterebilirsin.</p>
+            </div>
+        </section>
+    </form>
+</main>
+<footer th:replace="~{parcalar :: alt}"></footer>
+<script type="module" th:src="@{/js/fal-formu.js}"></script>
+</body>
+</html>

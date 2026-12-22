@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parcalar :: baslik('Fallarım')}"></head>
+<body>
+<header th:replace="~{parcalar :: menu}"></header>
+<main class="cerceve sayfa" id="ana-icerik" tabindex="-1">
+    <section class="sayfa-basligi durumlu">
+        <div>
+            <h1>Fallarım</h1>
+            <p class="alt-baslik">Fincan fotoğrafların, notların ve favorilerin.</p>
+        </div>
+        <a class="dugme" th:href="@{/fal/yeni}"><span aria-hidden="true">+</span> Yeni fal oluştur</a>
+    </section>
+    <div th:replace="~{parcalar :: bildirimler}"></div>
+    <dl class="arsiv-ozeti" aria-label="Arşiv özeti">
+        <div><dt>Fal kaydı</dt><dd th:text="${arsiv.falSayisi}">0</dd></div>
+        <div><dt>Fincan fotoğrafı</dt><dd th:text="${arsiv.fotografSayisi}">0</dd></div>
+        <div><dt>Favori</dt><dd th:text="${arsiv.favoriSayisi}">0</dd></div>
+    </dl>
+    <div class="bos-gecmis panel" th:if="${arsiv.falSayisi == 0}">
+        <span class="yuvarlak-simge" aria-hidden="true"><svg class="simge"><use th:href="@{/gorsel/fal-simgeleri.svg#fincan}"></use></svg></span>
+        <h2>Henüz fal kaydın yok</h2>
+        <p>Yeni fal oluşturup en az bir fotoğraf eklediğinde kaydın burada görünür.</p>
+        <a class="dugme" th:href="@{/fal/yeni}">İlk falı oluştur</a>
+    </div>
+    <th:block th:if="${arsiv.falSayisi > 0}">
+        <form class="arsiv-filtre" th:action="@{/fallarim}" method="get">
+            <div class="alan">
+                <label for="arama">Arşivde ara</label>
+                <input id="arama" name="arama" type="search" maxlength="80" th:value="${arama}" placeholder="Başlık veya not içinde ara">
+            </div>
+            <div class="alan">
+                <label for="fotografAdedi">Fotoğraf sayısı</label>
+                <select id="fotografAdedi" name="fotografAdedi">
+                    <option value="0">Tüm kayıtlar</option>
+                    <option th:each="adet : ${#numbers.sequence(1, fotografSiniri)}" th:value="${adet}"
+                            th:text="${adet + ' fotoğraf'}" th:selected="${adet == fotografAdedi}"></option>
+                </select>
+            </div>
+            <label class="onay-alani filtre-favori"><input type="checkbox" name="favoriler" value="true" th:checked="${favoriler}"> Yalnızca favoriler</label>
+            <div class="filtre-eylemleri">
+                <button class="dugme dugme-acik" type="submit">Filtrele</button>
+                <a class="metin-baglanti" th:if="${!arama.isEmpty() or fotografAdedi > 0 or favoriler}" th:href="@{/fallarim}">Temizle</a>
+            </div>
+        </form>
+        <p class="sonuc-sayisi" th:text="${eslesmeSayisi + ' kayıt'}"></p>
+        <div class="bos-gecmis bos-sonuc panel" th:if="${fallar.isEmpty()}">
+            <span class="yuvarlak-simge" aria-hidden="true">⌕</span>
+            <h2>Bu aramaya uygun kayıt yok</h2>
+            <p>Arama kelimeni değiştir veya filtreleri temizle.</p>
+            <a class="dugme dugme-acik" th:href="@{/fallarim}">Tüm kayıtları göster</a>
+        </div>
+        <ul class="gecmis-listesi" aria-label="Fal kayıtları" th:unless="${fallar.isEmpty()}">
+            <li th:each="fal : ${fallar}">
+                <a class="gecmis-kaydi" th:href="@{/fal/{id}(id=${fal.id})}">
+                    <div class="arsiv-kapak">
+                        <img loading="lazy" decoding="async" alt="" th:src="@{/fal/{falId}/fotograf/{fotoId}(falId=${fal.id},fotoId=${fal.kapakId})}">
+                        <span class="durum">Yorum bekliyor</span>
+                        <span class="arsiv-favori" th:if="${fal.favori}" aria-label="Favori">★</span>
+                    </div>
+                    <div class="arsiv-kart-metin">
+                        <div class="arsiv-kart-meta"><small th:text="${fal.tarih}"></small><small th:text="${fal.fotografSayisi + ' fotoğraf'}"></small></div>
+                        <h2 th:text="${fal.baslik != null ? fal.baslik : 'Fal kaydı #' + fal.id}">Fal kaydı</h2>
+                        <span class="arsiv-kart-eylem">Detayı aç <span aria-hidden="true">↗</span></span>
+                    </div>
+                </a>
+            </li>
+        </ul>
+        <nav class="sayfalama" aria-label="Arşiv sayfaları" th:if="${sonSayfa > 1}">
+            <a th:if="${sayfa > 1}" class="dugme dugme-ikincil"
+               th:href="@{/fallarim(arama=${arama},fotografAdedi=${fotografAdedi},favoriler=${favoriler},sayfa=${sayfa - 1})}">← Önceki</a>
+            <span th:text="${sayfa + ' / ' + sonSayfa}"></span>
+            <a th:if="${sayfa < sonSayfa}" class="dugme dugme-ikincil"
+               th:href="@{/fallarim(arama=${arama},fotografAdedi=${fotografAdedi},favoriler=${favoriler},sayfa=${sayfa + 1})}">Sonraki →</a>
+        </nav>
+    </th:block>
+</main>
+<footer th:replace="~{parcalar :: alt}"></footer>
+</body>
+</html>

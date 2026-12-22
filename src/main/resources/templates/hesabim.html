@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parcalar :: baslik('Hesabım')}"></head>
+<body>
+<header th:replace="~{parcalar :: menu}"></header>
+<main class="cerceve sayfa hesap-sayfasi" id="ana-icerik" tabindex="-1">
+    <section class="sayfa-basligi durumlu">
+        <div>
+            <h1>Hesabım</h1>
+            <p class="alt-baslik">Fal profilini, görünen adını ve parolanı düzenleyebilirsin.</p>
+        </div>
+        <div class="hesap-kimlik">
+            <span class="yuvarlak-simge" aria-hidden="true">
+                <svg class="simge"><use th:href="@{/gorsel/fal-simgeleri.svg#profil}"></use></svg>
+            </span>
+            <strong th:text="${profil.ad}"></strong>
+        </div>
+    </section>
+    <div th:replace="~{parcalar :: bildirimler}"></div>
+    <div class="hesap-grid">
+        <div class="hesap-sutunu">
+            <section class="panel profil-ozeti" id="fal-profili" aria-labelledby="fal-profili-baslik">
+                <h2 id="fal-profili-baslik">Fal profili özeti</h2>
+                <dl class="profil-ozeti-verileri">
+                    <div><dt>Görünen ad</dt><dd th:text="${profil.ad}"></dd></div>
+                    <div><dt>Soyad</dt><dd th:text="${profil.soyad ?: 'Eklenmedi'}"></dd></div>
+                    <div><dt>Doğum tarihi</dt><dd th:text="${profil.dogumTarihi != null ? #temporals.format(profil.dogumTarihi, 'dd.MM.yyyy') : 'Eklenmedi'}"></dd></div>
+                    <div><dt>Doğum saati</dt><dd th:text="${profil.dogumSaati != null ? #temporals.format(profil.dogumSaati, 'HH:mm') : 'Eklenmedi'}"></dd></div>
+                    <div><dt>Cinsiyet</dt><dd th:text="${profil.cinsiyet ?: 'Seçilmedi'}"></dd></div>
+                    <div><dt>İlişki durumu</dt><dd th:text="${profil.iliskiDurumu ?: 'Seçilmedi'}"></dd></div>
+                    <div><dt>Çalışma / eğitim durumu</dt><dd th:text="${profil.calismaEgitimDurumu ?: 'Seçilmedi'}"></dd></div>
+                    <div><dt>Fal konusu</dt><dd th:text="${profil.falKonusu != null ? profil.falKonusu : 'Seçilmedi'}"></dd></div>
+                    <div class="profil-notu"><dt>Kişisel not</dt><dd th:text="${profil.falProfiliNotu != null ? profil.falProfiliNotu : 'Eklenmedi'}"></dd></div>
+                </dl>
+                <a class="dugme dugme-ikincil" th:href="@{/hesabim/fal-profili}">Fal profilini düzenle</a>
+            </section>
+            <section class="panel" aria-labelledby="profil-baslik">
+                <h2 id="profil-baslik">Hesap bilgileri</h2>
+                <form class="uyelik-formu" th:action="@{/hesabim/profil}" method="post">
+                    <div class="alan">
+                        <label for="ad">Görünen ad</label>
+                        <input id="ad" name="ad" type="text" maxlength="80" autocomplete="name" th:value="${profil.ad}" required>
+                    </div>
+                    <div class="alan">
+                        <span>Giriş e-postası</span>
+                        <strong class="eposta" th:text="${profil.eposta}"></strong>
+                    </div>
+                    <button class="dugme dugme-acik" type="submit">Profili kaydet</button>
+                </form>
+            </section>
+        </div>
+        <div class="hesap-sutunu">
+            <section class="panel" id="parola" aria-labelledby="parola-baslik">
+                <h2 id="parola-baslik">Parolayı değiştir</h2>
+                <form class="uyelik-formu" th:action="@{/hesabim/parola}" method="post">
+                    <div class="alan">
+                        <label for="mevcutParola">Mevcut parola</label>
+                        <input id="mevcutParola" name="mevcutParola" type="password" maxlength="72" autocomplete="current-password" required>
+                    </div>
+                    <div class="alan">
+                        <label for="yeniParola">Yeni parola</label>
+                        <input id="yeniParola" name="parola" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+                    </div>
+                    <div class="alan">
+                        <label for="yeniParolaTekrari">Yeni parola tekrar</label>
+                        <input id="yeniParolaTekrari" name="parolaTekrari" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+                    </div>
+                    <p class="yardim">Parolan değişince açık oturumların kapanır ve yeniden giriş yapman gerekir.</p>
+                    <button class="dugme dugme-ikincil" type="submit">Parolayı değiştir</button>
+                </form>
+            </section>
+            <section class="panel durumlu oturum-paneli" aria-labelledby="oturum-baslik">
+                <h2 id="oturum-baslik">Oturum</h2>
+                <form th:action="@{/cikis}" method="post">
+                    <button class="dugme dugme-ikincil" type="submit">Çıkış yap</button>
+                </form>
+            </section>
+            <details class="panel islem-panel silme-panel" id="hesap-sil" th:open="${hata != null}">
+                <summary>Hesabımı sil</summary>
+                <form class="uyelik-formu" th:action="@{/hesabim/sil}" method="post">
+                    <p>Hesabın, fal kayıtların ve fotoğrafların kalıcı olarak silinir. Saklamak istediğin fotoğrafları önce indir.</p>
+                    <div class="alan">
+                        <label for="silmeParolasi">Mevcut parola</label>
+                        <input id="silmeParolasi" name="mevcutParola" type="password" maxlength="72" autocomplete="current-password" required>
+                    </div>
+                    <label class="onay-alani"><input type="checkbox" name="onay" value="true" required> Hesabımın ve kayıtlarımın silinmesini onaylıyorum.</label>
+                    <button class="dugme dugme-tehlike" type="submit">Hesabı kalıcı olarak sil</button>
+                </form>
+            </details>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{parcalar :: alt}"></footer>
+</body>
+</html>

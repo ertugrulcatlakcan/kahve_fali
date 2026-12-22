@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parcalar :: baslik('Fotoğraflar ve Gizlilik')}"></head>
+<body>
+<header th:replace="~{parcalar :: menu}"></header>
+<main class="cerceve sayfa gizlilik-sayfasi" id="ana-icerik" tabindex="-1">
+    <section class="gizlilik-giris">
+        <div class="sayfa-basligi">
+            <h1>Fotoğraflar ve Gizlilik</h1>
+            <p class="alt-baslik">Yüklediğin fincan fotoğrafları arşivinde, hesabına bağlı olarak saklanır.</p>
+        </div>
+        <figure class="editor-gorsel"><img th:src="@{/gorsel/stitch-gizlilik.webp}" alt="" width="512" height="512"></figure>
+    </section>
+    <div class="gizlilik-grid">
+        <section class="metin-bolumu panel">
+            <h2>Kaydedilen bilgiler</h2>
+            <p>Hesabında görünen ad, e-posta ve parola özeti tutulur. Fal profiline eklediğin soyad, doğum tarihi ve saati, cinsiyet, ilişki durumu, çalışma / eğitim durumu, fal konusu ve kişisel not da hesabına bağlı saklanır.</p>
+            <p>Fal kaydında tarih, eklediğin fotoğraflar ve varsa eklediğin başlık ve not saklanır.</p>
+        </section>
+        <section class="metin-bolumu panel">
+            <h2>Fotoğrafın hazırlanması</h2>
+            <p>Fotoğraf sunucuda yeniden boyutlandırılıp JPEG olarak kaydedilir. Orijinal fotoğraftaki konum ve kamera bilgileri yeni dosyaya aktarılmaz.</p>
+        </section>
+        <section class="metin-bolumu panel gizlilik-arsiv">
+            <div>
+                <h2>Fotoğraflarını yönet</h2>
+                <p>Fal detayından fotoğraflarını indirebilir veya o kaydı silebilirsin. Hesabım sayfasından hesabını sildiğinde ona bağlı fal kayıtları ve fotoğraflar canlı veritabanından kaldırılır.</p>
+                <div class="eylem-dizisi" th:if="${oturumAcik}">
+                    <a class="dugme dugme-ikincil" th:href="@{/fallarim}">Fallarım</a>
+                    <a class="dugme dugme-ikincil" th:href="@{/hesabim}">Hesabım</a>
+                </div>
+            </div>
+            <figure class="editor-gorsel"><img th:src="@{/gorsel/stitch-gizlilik-arsiv.webp}" alt="" width="512" height="512" loading="lazy"></figure>
+        </section>
+    </div>
+    <a class="dugme dugme-acik" th:href="@{/}">← Ana sayfaya dön</a>
+</main>
+<footer th:replace="~{parcalar :: alt}"></footer>
+</body>
+</html>

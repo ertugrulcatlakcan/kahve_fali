@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parcalar :: baslik('Giriş yap')}"></head>
+<body>
+<header th:replace="~{parcalar :: menu}"></header>
+<main class="cerceve sayfa uyelik-sayfasi" id="ana-icerik" tabindex="-1">
+    <section class="uyelik-karti">
+        <h1>Giriş yap</h1>
+        <p class="alt-baslik">Fotoğraflarını yüklemek ve Fallarım arşivine dönmek için giriş yap.</p>
+        <p class="bildirim" role="status" th:if="${param.kayit}">Hesabın oluşturuldu. Şimdi giriş yapabilirsin.</p>
+        <p class="bildirim" role="status" th:if="${param.cikis}">Oturumun kapatıldı.</p>
+        <p class="bildirim hata" role="alert" th:if="${param.hata}">E-posta veya parola hatalı.</p>
+        <p class="bildirim" role="status" th:if="${param.parolaDegisti}">Parolan güncellendi. Yeni parolanla giriş yap.</p>
+        <p class="bildirim" role="status" th:if="${param.hesapSilindi}">Hesabın, kayıtların ve fotoğrafların silindi.</p>
+        <p class="bildirim" role="status" th:if="${param.oturumBitti}">Bu oturum kapatıldı. Yeniden giriş yapabilirsin.</p>
+        <form class="uyelik-formu" th:action="@{/giris}" method="post">
+            <div class="alan">
+                <label for="eposta">E-posta</label>
+                <input id="eposta" name="eposta" type="email" autocomplete="username" maxlength="254" required>
+            </div>
+            <div class="alan">
+                <label for="parola">Parola</label>
+                <div class="parola-alani">
+                    <input id="parola" name="parola" type="password" autocomplete="current-password" maxlength="72" required>
+                    <button class="parola-goster" type="button" aria-controls="parola" aria-label="Parolayı göster" aria-pressed="false" hidden>Göster</button>
+                </div>
+            </div>
+            <button class="dugme" type="submit">Giriş yap</button>
+        </form>
+        <p class="uyelik-alt">Hesabın yok mu? <a th:href="@{/kayit}">Kayıt ol</a></p>
+    </section>
+</main>
+<footer th:replace="~{parcalar :: alt}"></footer>
+<script th:src="@{/js/parola.js}" defer></script>
+</body>
+</html>

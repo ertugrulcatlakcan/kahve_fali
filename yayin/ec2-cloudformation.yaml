@@ -1,0 +1,186 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Kahve Fali GitHub Actions deployment for an existing EC2 instance.
+
+Parameters:
+  InstanceId:
+    Type: AWS::EC2::Instance::Id
+  ProjectDirectory:
+    Type: String
+    AllowedPattern: '^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$'
+    Description: Server directory containing the running site's .env and yayin/gizli.
+  ExistingOidcProviderArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^arn:aws:iam::[0-9]{12}:oidc-provider/token\.actions\.githubusercontent\.com$'
+    Description: Set only if this account already has GitHub's OIDC provider.
+  ExistingInstanceRole:
+    Type: String
+    Default: ''
+    AllowedPattern: '^[A-Za-z0-9+=,.@_-]{0,64}$'
+    Description: Existing EC2 IAM role name. Leave blank if the instance has no IAM role.
+
+Conditions:
+  CreateOidcProvider: !Equals [!Ref ExistingOidcProviderArn, '']
+  CreateInstanceRole: !Equals [!Ref ExistingInstanceRole, '']
+
+Resources:
+  ReleaseBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireBuildPackages
+            Status: Enabled
+            Prefix: releases/
+            ExpirationInDays: 14
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateOidcProvider
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Condition: CreateInstanceRole
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore
+
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Condition: CreateInstanceRole
+    Properties:
+      Roles: [!Ref InstanceRole]
+
+  InstanceReleaseRead:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: ReadKahveFaliRelease
+      Roles:
+        - !If [CreateInstanceRole, !Ref InstanceRole, !Ref ExistingInstanceRole]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: s3:GetObject
+            Resource: !Sub '${ReleaseBucket.Arn}/releases/*'
+
+  DeployDocument:
+    Type: AWS::SSM::Document
+    Properties:
+      DocumentType: Command
+      TargetType: /AWS::EC2::Instance
+      UpdateMethod: NewVersion
+      Content:
+        schemaVersion: '2.2'
+        description: Download and deploy the selected Kahve Fali build.
+        parameters:
+          Commit:
+            type: String
+            allowedPattern: '^[a-f0-9]{40}$'
+            interpolationType: ENV_VAR
+          Release:
+            type: String
+            allowedPattern: '^[0-9]+-[0-9]+$'
+            interpolationType: ENV_VAR
+        mainSteps:
+          - name: deploy
+            action: aws:runShellScript
+            inputs:
+              timeoutSeconds: '900'
+              runCommand:
+                - set -eu
+                - umask 077
+                - !Sub "project='${ProjectDirectory}'"
+                - !Sub "bucket='${ReleaseBucket}'"
+                - !Sub "export AWS_DEFAULT_REGION='${AWS::Region}'"
+                - |
+                  commit="${SSM_Commit:-{{ Commit }}}"
+                  run="${SSM_Release:-{{ Release }}}"
+                  printf '%s\n' "$commit" | grep -Eq '^[a-f0-9]{40}$'
+                  printf '%s\n' "$run" | grep -Eq '^[0-9]+-[0-9]+$'
+                  for tool in aws docker jq curl flock; do
+                    command -v "$tool" >/dev/null || { echo "Required command missing: $tool" >&2; exit 1; }
+                  done
+                  test -s "$project/.env" || { echo "Deployment .env not found." >&2; exit 1; }
+                  exec 9>"$project/.ec2-yayin.lock"
+                  flock -w 30 9
+                  install -d -m 700 "$project/ec2-surumler"
+                  release=$(mktemp -d "$project/ec2-surumler/$commit-$run-XXXXXX")
+                  archive=$(mktemp)
+                  trap 'rm -f -- "$archive"' EXIT
+                  aws s3 cp "s3://$bucket/releases/$commit/$run.tar.gz" "$archive" --only-show-errors --no-progress
+                  tar -xzf "$archive" -C "$release" --no-same-owner --no-same-permissions
+                  bash "$release/yayin/ec2-yayin.sh" "$project" "$release" "$commit"
+
+  GitHubDeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If [CreateOidcProvider, !Ref GitHubOidcProvider, !Ref ExistingOidcProviderArn]
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: repo:ertugrulcatlakcan/kahve_fali:ref:refs/heads/main
+      Policies:
+        - PolicyName: DeployKahveFali
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:AbortMultipartUpload
+                Resource: !Sub '${ReleaseBucket.Arn}/releases/*'
+              - Effect: Allow
+                Action: ssm:SendCommand
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:document/${DeployDocument}'
+                  - !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/${InstanceId}'
+              - Effect: Allow
+                Action: ssm:GetCommandInvocation
+                Resource: '*'
+
+Outputs:
+  AWSRegion:
+    Value: !Ref AWS::Region
+  AWSRoleArn:
+    Value: !GetAtt GitHubDeployRole.Arn
+  EC2InstanceId:
+    Value: !Ref InstanceId
+  DeployBucket:
+    Value: !Ref ReleaseBucket
+  SSMDocument:
+    Value: !Ref DeployDocument
+  EC2RoleToAttach:
+    Condition: CreateInstanceRole
+    Value: !Ref InstanceRole

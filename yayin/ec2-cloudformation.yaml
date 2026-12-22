@@ -6,8 +6,14 @@ Parameters:
     Type: AWS::EC2::Instance::Id
   ProjectDirectory:
     Type: String
+    Default: /opt/kahve-fali
     AllowedPattern: '^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$'
-    Description: Server directory containing the running site's .env and yayin/gizli.
+    Description: Server directory containing the systemd application's active JAR.
+  PublicHost:
+    Type: String
+    Default: '13.60.227.122'
+    AllowedPattern: '^[A-Za-z0-9][A-Za-z0-9.-]*[A-Za-z0-9]$'
+    Description: Public HTTPS hostname or address covered by the existing certificate.
   ExistingOidcProviderArn:
     Type: String
     Default: ''
@@ -117,16 +123,17 @@ Resources:
                 - umask 077
                 - !Sub "project='${ProjectDirectory}'"
                 - !Sub "bucket='${ReleaseBucket}'"
+                - !Sub "public_host='${PublicHost}'"
                 - !Sub "export AWS_DEFAULT_REGION='${AWS::Region}'"
                 - |
                   commit="${SSM_Commit:-{{ Commit }}}"
                   run="${SSM_Release:-{{ Release }}}"
                   printf '%s\n' "$commit" | grep -Eq '^[a-f0-9]{40}$'
                   printf '%s\n' "$run" | grep -Eq '^[0-9]+-[0-9]+$'
-                  for tool in aws docker jq curl flock; do
+                  for tool in aws docker jq curl flock nginx systemctl; do
                     command -v "$tool" >/dev/null || { echo "Required command missing: $tool" >&2; exit 1; }
                   done
-                  test -s "$project/.env" || { echo "Deployment .env not found." >&2; exit 1; }
+                  test -s "$project/kahve-fali.jar" || { echo "Active JAR not found." >&2; exit 1; }
                   exec 9>"$project/.ec2-yayin.lock"
                   flock -w 30 9
                   install -d -m 700 "$project/ec2-surumler"
@@ -135,7 +142,7 @@ Resources:
                   trap 'rm -f -- "$archive"' EXIT
                   aws s3 cp "s3://$bucket/releases/$commit/$run.tar.gz" "$archive" --only-show-errors --no-progress
                   tar -xzf "$archive" -C "$release" --no-same-owner --no-same-permissions
-                  bash "$release/yayin/ec2-yayin.sh" "$project" "$release" "$commit"
+                  bash "$release/yayin/ec2-yayin.sh" "$project" "$release" "$commit" "$public_host"
 
   GitHubDeployRole:
     Type: AWS::IAM::Role

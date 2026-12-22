@@ -4,21 +4,20 @@ Bu paket tek sunucuda Nginx üzerinden HTTPS ile Spring Boot ve MySQL 8.4 çalı
 
 ## Mevcut EC2 yayınını GitHub Actions'a bağla
 
-GitHub Actions `main` dalına her push'ta Java 21 ile Maven doğrulamasını ve JAR paketlemesini çalıştırır. AWS bağlantısı girildiğinde paketi özel bir S3 kovasına yükler ve EC2'ye Systems Manager Run Command üzerinden dağıtır. EC2'de bulunan `.env`, HTTPS sertifikası ve MySQL volume'u kullanılır. SSM komutu başarıyla döndüğünde uygulama ve HTTPS sağlık kontrolleri tamamlanmıştır.
+GitHub Actions `main` dalına her push'ta Java 21 ile Maven doğrulamasını ve JAR paketlemesini çalıştırır. AWS bağlantısı girildiğinde paketi özel bir S3 kovasına yükler ve EC2'ye Systems Manager Run Command üzerinden dağıtır. Mevcut EC2'de uygulamayı `kahve-fali.service` çalıştırır, Nginx HTTPS sunar ve `kahve-mysql` kapsayıcısı veritabanını çalıştırır. Dağıtım bu kurulumun JAR dosyasını günceller; mevcut servis ayarları ve HTTPS sertifikası üzerinden çalışır.
 
-1. **EC2'yi belirle.** [Stockholm EC2 konsolunda](https://eu-north-1.console.aws.amazon.com/ec2/home?region=eu-north-1#Instances:) mevcut sunucuyu seç ve Instance ID'yi al. Tarayıcıdaki **Connect** seçeneğiyle bağlan. Sunucuda aşağıdaki komut mevcut Compose proje dizinini gösterir. İlk bağlantıda bu dizini kullan.
+1. **EC2'yi belirle.** [Stockholm EC2 konsolunda](https://eu-north-1.console.aws.amazon.com/ec2/home?region=eu-north-1#Instances:) mevcut sunucuyu seç ve Instance ID'yi al. Tarayıcıdaki **Connect** seçeneğiyle bağlan. Kahve Falı'nın mevcut yayın dizini `/opt/kahve-fali`.
 
    ```bash
-   sudo docker ps --filter label=com.docker.compose.project=kahve-fali \
-     --format '{{.Label "com.docker.compose.project.working_dir"}}' | sort -u
+   systemctl is-active kahve-fali amazon-ssm-agent nginx
+   sudo docker ps --filter name=kahve-mysql --format '{{.Names}} {{.Status}}'
    aws --version
-   sudo docker compose version
    jq --version
    ```
 
-   Dizin altında `.env`, `yayin/gizli/mysql-uygulama` ve `yayin/gizli/mysql-yonetici` bulunmalı. `jq` eksikse Ubuntu'da `sudo apt-get install jq`, Amazon Linux'ta `sudo dnf install jq` komutunu kullan. AWS CLI kurulu değilse [AWS CLI 2 kurulumunu](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) uygula.
+   Dizin altında `kahve-fali.jar` bulunmalı. `jq` eksikse Amazon Linux'ta `sudo dnf install jq` komutunu kullan. AWS CLI kurulu değilse [AWS CLI 2 kurulumunu](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) uygula.
 
-2. **AWS dağıtım rolünü oluştur.** EC2 ile aynı bölgede CloudFormation → **Create stack → Upload a template file** seçeneğini aç ve [EC2 şablonunu](yayin/ec2-cloudformation.yaml) yükle. `InstanceId` ve `ProjectDirectory` değerlerini gir. EC2 zaten bir IAM rolü kullanıyorsa `ExistingInstanceRole` alanına rolün adını yaz. Hesabında GitHub OIDC sağlayıcısı zaten varsa `ExistingOidcProviderArn` alanına ARN'sini gir. Şablonun IAM kaynakları oluşturmasına izin ver.
+2. **AWS dağıtım rolünü oluştur.** EC2 ile aynı bölgede CloudFormation → **Create stack → Upload a template file** seçeneğini aç ve [EC2 şablonunu](yayin/ec2-cloudformation.yaml) yükle. `InstanceId`, `ProjectDirectory` ve `PublicHost` değerlerini doğrula. EC2 zaten bir IAM rolü kullanıyorsa `ExistingInstanceRole` alanına rolün adını yaz. Hesabında GitHub OIDC sağlayıcısı zaten varsa `ExistingOidcProviderArn` alanına ARN'sini gir. Şablonun IAM kaynakları oluşturmasına izin ver.
 
 3. **SSM bağlantısını doğrula.** Instance'ın IAM rolü yoksa CloudFormation **Outputs** altındaki `EC2RoleToAttach` rolünü EC2 → **Actions → Security → Modify IAM role** üzerinden ata. Mevcut rolü kullandıysan rolde `AmazonSSMManagedInstanceCore` veya eşdeğer Systems Manager izinleri bulunmalı. Systems Manager → **Fleet Manager** ekranında instance'ın yönetilen düğüm olarak göründüğünü doğrula. [SSM Agent kurulum seçenekleri](https://docs.aws.amazon.com/systems-manager/latest/userguide/ssm-agent.html).
 
@@ -34,7 +33,7 @@ GitHub Actions `main` dalına her push'ta Java 21 ile Maven doğrulamasını ve 
 
 5. **İlk dağıtımı başlat.** GitHub → **Actions → EC2 yayın → Run workflow** üzerinden `main` dalını seç. İş bitince logda `Yayındaki commit` ve `HTTPS doğrulandı` satırlarını kontrol et. EC2'de sonraki sürümler `ec2-surumler` altında, dağıtım öncesi MySQL yedekleri ise `ec2-yedekler` altında saklanır. Aktif sürümün yolu `ec2-aktif` bağlantısından görülebilir.
 
-iyzico Sandbox anahtarları sunucunun mevcut `.env` dosyasından okunur. Yerelde Windows hesabıyla şifrelenmiş anahtar dosyası EC2'ye kopyalanmaz. Sistemin HTTPS adresi iyzico dönüş URL'sini belirler.
+iyzico Sandbox anahtarları mevcut systemd servisinin ortam ayarlarından okunur. Yayımdaki iyzico dönüş adresi sunucunun HTTPS adresi altında `/odeme/iyzico-donus` olmalı.
 
 ## Sunucuyu hazırla
 

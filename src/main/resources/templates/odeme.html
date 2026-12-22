@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parcalar :: baslik('iyzico test ödemesi')}"></head>
+<body>
+<header th:replace="~{parcalar :: menu}"></header>
+<main class="cerceve sayfa hesap-sayfasi" id="ana-icerik" tabindex="-1">
+    <section class="sayfa-basligi">
+        <h1>iyzico test ödemesi</h1>
+        <p class="alt-baslik">Sandbox ortamında test kartıyla dene. Gerçek ücret alınmaz.</p>
+    </section>
+    <div th:replace="~{parcalar :: bildirimler}"></div>
+    <section class="panel" th:if="${odeme == null}">
+        <h2>Test işlemi</h2>
+        <p th:text="|${testTutari.toPlainString()} TL|"></p>
+        <p th:unless="${hazir}">iyzico Sandbox kurulumu bekleniyor.</p>
+        <form th:if="${hazir}" th:action="@{/odeme}" method="post">
+            <button class="dugme dugme-acik" type="submit">Test ödemesi başlat</button>
+        </form>
+    </section>
+    <section class="panel" th:if="${odeme != null}">
+        <h2>İşlem durumu</h2>
+        <p th:text="|${odeme.tutar.toPlainString()} TL|"></p>
+        <p role="status" th:text="${odeme.durum.mesaj}"></p>
+        <div class="uyelik-formu" th:if="${hazir and odeme.durum.name() == 'BEKLIYOR'}">
+            <a class="dugme dugme-acik" th:href="${odeme.odemeUrl}">iyzico ödeme sayfasını aç</a>
+            <form th:action="@{/odeme/{id}/sorgula(id=${odeme.id})}" method="post">
+                <button class="dugme dugme-ikincil" type="submit">Durumu sorgula</button>
+            </form>
+        </div>
+        <a class="dugme dugme-ikincil" th:href="@{/odeme}">Test ödemelerine dön</a>
+    </section>
+    <section class="panel" th:if="${odemeler != null and !odemeler.isEmpty()}">
+        <h2>Son test ödemeleri</h2>
+        <ul>
+            <li th:each="islem : ${odemeler}">
+                <a th:href="@{/odeme/{id}(id=${islem.id})}"
+                   th:text="|${islem.tutar.toPlainString()} TL · ${islem.durum.mesaj}|"></a>
+            </li>
+        </ul>
+    </section>
+    <a class="dugme dugme-ikincil" th:href="@{/hesabim}">Hesabıma dön</a>
+</main>
+<footer th:replace="~{parcalar :: alt}"></footer>
+</body>
+</html>

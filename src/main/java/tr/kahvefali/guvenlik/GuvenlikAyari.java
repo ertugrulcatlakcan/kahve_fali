@@ -3,6 +3,7 @@ package tr.kahvefali.guvenlik;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.core.session.SessionRegistryImpl;
@@ -10,6 +11,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 
 @Configuration
@@ -22,9 +24,12 @@ public class GuvenlikAyari {
         return http
                 .authorizeHttpRequests(istekler -> istekler
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers(HttpMethod.POST, "/odeme/iyzico-donus").permitAll()
                         .requestMatchers("/", "/kayit", "/giris", "/gizlilik", "/css/**", "/js/**",
                                 "/gorsel/**", "/actuator/health").permitAll()
                         .anyRequest().authenticated())
+                .csrf(csrf -> csrf.ignoringRequestMatchers(PathPatternRequestMatcher.withDefaults()
+                        .matcher(HttpMethod.POST, "/odeme/iyzico-donus")))
                 .formLogin(giris -> giris
                         .loginPage("/giris")
                         .usernameParameter("eposta")

@@ -9,6 +9,9 @@ services:
       FAL_GUVENILIR_PROXY: 172.31.74.10/32
       FAL_DB_URL: "jdbc:mysql://veritabani:3306/kahve_fali?sslMode=REQUIRED&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true"
       FAL_DB_KULLANICI: kahve_fali
+      IYZICO_API_KEY: ${IYZICO_API_KEY:-}
+      IYZICO_SECRET_KEY: ${IYZICO_SECRET_KEY:-}
+      IYZICO_CALLBACK_URL: https://${FAL_ALAN_ADI}/odeme/iyzico-donus
       JDK_JAVA_OPTIONS: "-XX:MaxRAMPercentage=65.0 -Djava.awt.headless=true"
     secrets:
       - FAL_DB_PAROLA

@@ -50,6 +50,10 @@
             </section>
         </div>
         <div class="hesap-sutunu">
+            <section class="panel" aria-labelledby="odeme-baslik">
+                <h2 id="odeme-baslik">Test ödemeleri</h2>
+                <a class="dugme dugme-ikincil" th:href="@{/odeme}">iyzico test ödemesi</a>
+            </section>
             <section class="panel" id="parola" aria-labelledby="parola-baslik">
                 <h2 id="parola-baslik">Parolayı değiştir</h2>
                 <form class="uyelik-formu" th:action="@{/hesabim/parola}" method="post">

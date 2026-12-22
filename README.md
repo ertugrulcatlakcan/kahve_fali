@@ -34,6 +34,23 @@ $env:FAL_DB_PAROLA = Read-Host 'MySQL uygulama parolası' -MaskInput
 
 Bu bilgisayarda doğrulama için hazırlanmış taşınabilir JDK ve MySQL'i kullanmak için proje dizininde PowerShell'den `.\yerel-baslat.ps1` komutunu çalıştır. MySQL verileri ve parolaları bu bilgisayardaki `%LOCALAPPDATA%\KahveFaliRuntime` dizininde saklanır.
 
+## iyzico Sandbox
+
+**Hesabım → iyzico test ödemesi** sayfası 10 TL'lik bir Sandbox işlemi başlatır. Kart bilgileri iyzico'nun sayfasına girilir. Uygulama, dönen token ile ödeme sonucunu doğrudan iyzico'dan sorgular, yanıt imzasını ve işlem bilgilerini doğrular, ardından sonucu hesaba bağlı olarak saklar. Test işlemleri örnek alıcı bilgileri kullanır ve gerçek ücret alınmaz.
+
+1. [iyzico Sandbox hesabına](https://sandbox-merchant.iyzipay.com/auth/register) kaydol veya giriş yap. **Ayarlar → Firma Ayarları → API Anahtarları** bölümünden API ve güvenlik anahtarlarını al.
+2. Aşağıdaki komutları, MySQL için yukarıdaki ortam değişkenlerini ayarladığın PowerShell 7 penceresinde çalıştır. Anahtarları sohbet, kaynak kod veya GitHub üzerinden paylaşma.
+
+   ```powershell
+   $env:IYZICO_API_KEY = Read-Host 'iyzico Sandbox API anahtarı' -MaskInput
+   $env:IYZICO_SECRET_KEY = Read-Host 'iyzico Sandbox güvenlik anahtarı' -MaskInput
+   .\mvnw.cmd spring-boot:run
+   ```
+
+3. [Yerel siteyi](http://localhost:8080/odeme) aç ve giriş yap. **Test ödemesi başlat → iyzico ödeme sayfasını aç** yolunu izle. [iyzico test kartlarından](https://docs.iyzico.com/en/add-ons/test-cards) birini kullan. Dönüşten sonra **İşlem durumu** ekranını kontrol et. Gerekirse **Durumu sorgula** düğmesiyle yeniden sorgula.
+
+Varsayılan dönüş adresi `http://localhost:8080/odeme/iyzico-donus` olarak ayarlanır. Farklı bir port veya HTTPS test adresi kullanıyorsan `IYZICO_CALLBACK_URL` değişkenine tam dönüş adresini yaz. Yayımdaki Docker Compose kurulumu, dönüş adresini `FAL_ALAN_ADI` üzerinden kurar. Sandbox anahtarlarını sunucudaki yerel `.env` dosyasına ekleyebilirsin. Bu dosya Git dışında tutulur.
+
 ## Yayın
 
 HTTPS, Nginx, MySQL ve Spring Boot dağıtımı için [yayın kılavuzunu](YAYIN.md) izle. Yerel uygulamanın depolama sınırı varsayılan olarak hesap başına 120 faldır. Sınırı `FAL_KAYIT_SINIRI` ortam değişkeniyle ayarlayabilirsin.
